@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stack Assignment DSA — Linked List Implementation in Java</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0.35rem 0 0;
+      font-size: 0.95rem;
+    }
+    .repo-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .repo-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 0.55rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.25rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .panel h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+    .panel p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    input[type="text"], input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.92rem;
+      min-width: 140px;
+      flex: 1;
+    }
+    button.action {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary:hover { border-color: var(--accent); }
+    .viz-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 1rem;
+      min-height: 120px;
+      margin-bottom: 0.9rem;
+    }
+    .nodes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .node {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      position: relative;
+    }
+    .node.mid {
+      border-color: var(--warn);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--warn);
+    }
+    .arrow { color: var(--muted); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-right: 0.4rem;
+      font-weight: 700;
+    }
+    .output {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+      color: var(--success);
+      min-height: 64px;
+    }
+    pre {
+      margin: 0;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+      max-height: 490px;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+    .filename {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Stack Assignment — Singly Linked List (Java)</h1>
+      <p class="subtitle">LIFO Stack implementation without built-in collections, plus interactive DSA solutions.</p>
+    </div>
+    <a class="repo-link" href="https://github.com/abhaspurwar777-svg/stackassignmentdsa" target="_blank" rel="noreferrer">View on GitHub</a>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid">
+      <section class="panel" id="interactive-panel"></section>
+      <section class="panel">
+        <div class="code-header">
+          <span class="filename" id="code-filename"></span>
+          <button class="secondary" id="copy-btn" type="button">Copy Code</button>
+        </div>
+        <pre><code id="code-block"></code></pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PROGRAMS = [
+      {
+        id: "stack",
+        label: "1. Linked List Stack",
+        file: "Main.java (+ Node.java, Stack.java)",
+        title: "Stack using Singly Linked List",
+        desc: "Push, Pop, Peek, Size, IsEmpty, and Display without java.util.Stack.",
+        code: `class Node {
+    int data;
+    Node next;
+
+    Node(int d) {
+        data = d;
+        next = null;
+    }
+}
+
+class Stack {
+    Node top = null;
+    int count = 0;
+
+    void push(int d) {
+        Node newNode = new Node(d);
+        newNode.next = top;
+        top = newNode;
+        count++;
+    }
+
+    int pop() {
+        if (top == null) {
+            System.out.println("Stack Underflow");
+            return -1;
+        }
+        int value = top.data;
+        top = top.next;
+        count--;
+        return value;
+    }
+
+    int peek() {
+        if (top == null) {
+            System.out.println("Stack is empty");
+            return -1;
+        }
+        return top.data;
+    }
+
+    boolean isEmpty() { return top == null; }
+    int size() { return count; }
+
+    void display() {
+        Node temp = top;
+        while (temp != null) {
+            System.out.print(temp.data);
+            if (temp.next != null) System.out.print(" -> ");
+            temp = temp.next;
+        }
+        System.out.println();
+    }
+}`
+      },
+      {
+        id: "middle",
+        label: "2. Middle Element",
+        file: "MiddleElement.java",
+        title: "Find Middle Element of Stack",
+        desc: "Uses slow & fast pointers starting at top to locate the middle node.",
+        code: `public class MiddleElement {
+    public static void main(String[] args) {
+        Stack s = new Stack();
+
+        s.push(10);
+        s.push(20);
+        s.push(30);
+        s.push(40);
+        s.push(50);
+
+        Node slow = s.top;
+        Node fast = s.top;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        if (slow != null)
+            System.out.println("Middle: " + slow.data);
+        else
+            System.out.println("Stack is empty");
+    }
+}`
+      },
+      {
+        id: "palindrome",
+        label: "3. Palindrome Check",
+        file: "Palindrome.java",
+        title: "Check Palindrome using Stack",
+        desc: "Pushes characters onto the stack, pops them in reverse order, and compares.",
+        code: `import java.util.Scanner;
+
+public class Palindrome {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String str = sc.nextLine();
+
+        Stack s = new Stack();
+        String rev = "";
+
+        for (int i = 0; i < str.length(); i++) {
+            s.push(str.charAt(i));
+        }
+
+        while (!s.isEmpty()) {
+            rev += (char) s.pop();
+        }
+
+        if (str.equals(rev))
+            System.out.println("Palindrome");
+        else
+            System.out.println("Not Palindrome");
+    }
+}`
+      },
+      {
+        id: "reverse-stack",
+        label: "4. Reverse Stack",
+        file: "ReverseStack.java",
+        title: "Reverse Stack using Another Stack",
+        desc: "Transfers elements from s1 to s2 so s2 stores the reversed order.",
+        code: `public class ReverseStack {
+    public static void main(String[] args) {
+        Stack s1 = new Stack();
+        Stack s2 = new Stack();
+
+        s1.push(10);
+        s1.push(20);
+        s1.push(30);
+
+        System.out.println("Original Stack:");
+        s1.display();
+
+        while (!s1.isEmpty()) {
+            s2.push(s1.pop());
+        }
+
+        System.out.println("Reversed Stack:");
+        s2.display();
+    }
+}`
+      },
+      {
+        id: "reverse-string",
+        label: "5. Reverse String",
+        file: "ReverseString.java",
+        title: "Reverse String using Stack",
+        desc: "Pushes each character onto a linked-list stack and pops to reverse.",
+        code: `import java.util.Scanner;
+
+public class ReverseString {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String str = sc.nextLine();
+
+        Stack s = new Stack();
+
+        for (int i = 0; i < str.length(); i++) {
+            s.push(str.charAt(i));
+        }
+
+        while (!s.isEmpty()) {
+            System.out.print((char) s.pop());
+        }
+    }
+}`
+      }
+    ];
+
+    let activeId = "stack";
+    let linkedStack = [30, 20, 10]; // top -> bottom
+
+    function renderNodes(items, highlightIndex = -1) {
+      if (!items.length) return '<span style="color:#94a3b8">Stack is empty (top = null)</span>';
+      return '<div class="nodes">' + items.map((val, idx) => {
+        const prefix = idx === 0 ? '<span class="badge">TOP</span>' : '';
+        const cls = idx === highlightIndex ? 'node mid' : 'node';
+        const arrow = idx < items.length - 1 ? '<span class="arrow">→</span>' : '<span class="arrow">→ null</span>';
+        return `<div class="${cls}">${prefix}${val}</div>${arrow}`;
+      }).join('') + '</div>';
+    }
+
+    function renderInteractive(prog) {
+      const panel = document.getElementById("interactive-panel");
+      if (prog.id === "stack") {
+        panel.innerHTML = `
+          <h2>${prog.title}</h2>
+          <p>${prog.desc}</p>
+          <div class="controls">
+            <input type="number" id="push-val" placeholder="Value (e.g. 40)" value="40" />
+            <button class="action" onclick="opPush()">Push</button>
+            <button class="secondary" onclick="opPop()">Pop</button>
+            <button class="secondary" onclick="opPeek()">Peek</button>
+            <button class="secondary" onclick="opReset()">Reset</button>
+          </div>
+          <div class="viz-box" id="stack-viz">${renderNodes(linkedStack)}</div>
+          <div class="output" id="stack-out">size() = ${linkedStack.length} | isEmpty() = ${linkedStack.length === 0}</div>
+        `;
+      } else if (prog.id === "middle") {
+        panel.innerHTML = `
+          <h2>${prog.title}</h2>
+          <p>${prog.desc}</p>
+          <div class="controls">
+            <input type="text" id="mid-input" value="10, 20, 30, 40, 50" placeholder="Push values in order" />
+            <button class="action" onclick="runMiddle()">Find Middle</button>
+          </div>
+          <div class="viz-box" id="mid-viz"></div>
+          <div class="output" id="mid-out"></div>
+        `;
+        runMiddle();
+      } else if (prog.id === "palindrome") {
+        panel.innerHTML = `
+          <h2>${prog.title}</h2>
+          <p>${prog.desc}</p>
+          <div class="controls">
+            <input type="text" id="pal-input" value="madam" placeholder="Enter string" />
+            <button class="action" onclick="runPalindrome()">Check</button>
+          </div>
+          <div class="viz-box" id="pal-viz"></div>
+          <div class="output" id="pal-out"></div>
+        `;
+        runPalindrome();
+      } else if (prog.id === "reverse-stack") {
+        panel.innerHTML = `
+          <h2>${prog.title}</h2>
+          <p>${prog.desc}</p>
+          <div class="controls">
+            <input type="text" id="rs-input" value="10, 20, 30" placeholder="Values pushed to s1" />
+            <button class="action" onclick="runReverseStack()">Reverse</button>
+          </div>
+          <div class="viz-box" id="rs-viz"></div>
+          <div class="output" id="rs-out"></div>
+        `;
+        runReverseStack();
+      } else if (prog.id === "reverse-string") {
+        panel.innerHTML = `
+          <h2>${prog.title}</h2>
+          <p>${prog.desc}</p>
+          <div class="controls">
+            <input type="text" id="str-input" value="StackDSA" placeholder="Enter string" />
+            <button class="action" onclick="runReverseString()">Reverse String</button>
+          </div>
+          <div class="viz-box" id="str-viz"></div>
+          <div class="output" id="str-out"></div>
+        `;
+        runReverseString();
+      }
+    }
+
+    window.opPush = () => {
+      const val = parseInt(document.getElementById("push-val").value, 10);
+      if (Number.isNaN(val)) return;
+      linkedStack.unshift(val);
+      document.getElementById("stack-viz").innerHTML = renderNodes(linkedStack);
+      document.getElementById("stack-out").textContent = `Pushed ${val}\nsize() = ${linkedStack.length} | isEmpty() = false`;
+    };
+    window.opPop = () => {
+      if (!linkedStack.length) {
+        document.getElementById("stack-out").textContent = "Stack Underflow (-1)";
+        return;
+      }
+      const popped = linkedStack.shift();
+      document.getElementById("stack-viz").innerHTML = renderNodes(linkedStack);
+      document.getElementById("stack-out").textContent = `${popped} removed\nsize() = ${linkedStack.length} | isEmpty() = ${linkedStack.length === 0}`;
+    };
+    window.opPeek = () => {
+      const out = linkedStack.length ? `peek() = ${linkedStack[0]}` : "Stack is empty (-1)";
+      document.getElementById("stack-out").textContent = out;
+    };
+    window.opReset = () => {
+      linkedStack = [30, 20, 10];
+      document.getElementById("stack-viz").innerHTML = renderNodes(linkedStack);
+      document.getElementById("stack-out").textContent = "Reset to 30 -> 20 -> 10";
+    };
+
+    window.runMiddle = () => {
+      const vals = document.getElementById("mid-input").value.split(",").map(s => s.trim()).filter(Boolean);
+      const stackTopFirst = [...vals].reverse();
+      if (!stackTopFirst.length) {
+        document.getElementById("mid-viz").innerHTML = renderNodes([]);
+        document.getElementById("mid-out").textContent = "Stack is empty";
+        return;
+      }
+      let slow = 0, fast = 0;
+      while (fast < stackTopFirst.length && fast + 1 < stackTopFirst.length) {
+        slow += 1;
+        fast += 2;
+      }
+      document.getElementById("mid-viz").innerHTML = renderNodes(stackTopFirst, slow);
+      document.getElementById("mid-out").textContent = `Middle: ${stackTopFirst[slow]}`;
+    };
+
+    window.runPalindrome = () => {
+      const str = document.getElementById("pal-input").value;
+      const chars = str.split("").reverse();
+      const rev = chars.join("");
+      document.getElementById("pal-viz").innerHTML = renderNodes(chars.map(c => `'${c}'`));
+      document.getElementById("pal-out").textContent = `Input: "${str}"\nReversed via Stack: "${rev}"\nResult: ${str === rev ? "Palindrome" : "Not Palindrome"}`;
+    };
+
+    window.runReverseStack = () => {
+      const vals = document.getElementById("rs-input").value.split(",").map(s => s.trim()).filter(Boolean);
+      const s1 = [...vals].reverse();
+      const s2 = [...vals];
+      document.getElementById("rs-viz").innerHTML = `
+        <div style="margin-bottom:0.65rem"><strong style="font-size:0.82rem;color:#94a3b8">Original Stack (s1):</strong>${renderNodes(s1)}</div>
+        <div><strong style="font-size:0.82rem;color:#94a3b8">Reversed Stack (s2):</strong>${renderNodes(s2)}</div>
+      `;
+      document.getElementById("rs-out").textContent = `Original Stack:\n${s1.join(" -> ")}\nReversed Stack:\n${s2.join(" -> ")}`;
+    };
+
+    window.runReverseString = () => {
+      const str = document.getElementById("str-input").value;
+      const chars = str.split("").reverse();
+      document.getElementById("str-viz").innerHTML = renderNodes(chars.map(c => `'${c}'`));
+      document.getElementById("str-out").textContent = `Output: ${chars.join("")}`;
+    };
+
+    function selectTab(id) {
+      activeId = id;
+      const prog = PROGRAMS.find(p => p.id === id);
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.id === id);
+      });
+      document.getElementById("code-filename").textContent = prog.file;
+      document.getElementById("code-block").textContent = prog.code;
+      renderInteractive(prog);
+    }
+
+    const tabsEl = document.getElementById("tabs");
+    PROGRAMS.forEach(p => {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn";
+      btn.dataset.id = p.id;
+      btn.textContent = p.label;
+      btn.onclick = () => selectTab(p.id);
+      tabsEl.appendChild(btn);
+    });
+
+    document.getElementById("copy-btn").onclick = () => {
+      const code = document.getElementById("code-block").textContent;
+      navigator.clipboard?.writeText(code);
+      document.getElementById("copy-btn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copy-btn").textContent = "Copy Code"; }, 1200);
+    };
+
+    selectTab("stack");
+  </script>
+</body>
+</html>
